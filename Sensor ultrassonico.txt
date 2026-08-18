@@ -1,0 +1,58 @@
+#define TRIG 8
+#define ECHO 7
+
+long tempo;
+float distancia;
+
+int led_verde = 6;
+int led_amarelo = 5;
+int led_vermelho = 4;
+
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+
+  pinMode(led_verde, OUTPUT);
+  pinMode(led_amarelo, OUTPUT);
+  pinMode(led_vermelho, OUTPUT);
+}
+
+void loop() {
+  // Envia o pulso para o sensor ultrassônico
+  digitalWrite(TRIG, LOW);
+  delayMicroseconds(2);
+
+  digitalWrite(TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+
+  // Recebe o tempo de retorno do pulso
+  tempo = pulseIn(ECHO, HIGH);
+
+  // Calcula a distância em centímetros
+  distancia = tempo / 58.0;
+
+  Serial.print("Distancia: ");
+  Serial.print(distancia);
+  Serial.println(" cm");
+
+  // Apaga todos os LEDs antes de definir o estado correto
+  digitalWrite(led_verde, LOW);
+  digitalWrite(led_amarelo, LOW);
+  digitalWrite(led_vermelho, LOW);
+
+  // Define os LEDs conforme a distância
+  if (distancia <= 20) {
+    digitalWrite(led_vermelho, HIGH);
+  }
+  else if (distancia <= 50) {
+    digitalWrite(led_amarelo, HIGH);
+  }
+  else if (distancia <= 80) {
+    digitalWrite(led_verde, HIGH);
+  }
+
+  delay(1000);
+}
